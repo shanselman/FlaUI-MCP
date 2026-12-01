@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+### Changed
+- **The server now targets .NET 10 (LTS).** .NET 8 left support on November 10, 2026, so the server, both test projects, and both test applications target `net10.0-windows`, and CI installs the .NET 10 SDK. Framework-dependent downloads now require the **.NET 10 Windows Desktop Runtime** (supported through November 14, 2028); self-contained downloads are unchanged. Thanks @psmulovics.
+
+### Fixed
+- Integration tests no longer hardcode `net8.0-windows` when looking for the test app binaries. The framework folder is derived from the test assembly's own output directory, with a fallback to the most recently built matching executable.
+
 ## [0.2.0] - 2026-07-08
 
 ### Fixed
