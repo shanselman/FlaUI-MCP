@@ -278,9 +278,8 @@ await app.close();
 
 - MCP server runs as stdio JSON-RPC (standard MCP transport)
 - Element refs are session-scoped (w1e5 is only valid for window w1)
-- Refs remain stable across snapshots unless the element is removed from DOM
+- Element refs are regenerated whenever a window is snapshotted
 - Snapshot depth is configurable (default: 10 levels) to avoid huge trees
-- Auto-retry on stale element refs (element may have been recreated)
 - Timeouts default to 30s for element waits, configurable per-call
 
 ## Implementation Notes (FlaUI)

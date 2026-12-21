@@ -113,6 +113,12 @@ Or using `dotnet run`:
 | `windows_close` | Close a window |
 | `windows_batch` | Execute multiple actions in one call |
 
+## Agent Skill
+
+The [FlaUI-MCP agent skill](skills/flaui-mcp/SKILL.md) teaches compatible
+coding harnesses how to inspect and interact with desktop apps using these
+tools.
+
 `windows_snapshot` accepts an optional `maxDepth` argument to include more or
 fewer levels of the accessibility tree. It defaults to `10`; `windows_batch`
 snapshot actions accept the same argument.
