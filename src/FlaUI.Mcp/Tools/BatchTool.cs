@@ -105,6 +105,7 @@ public class BatchTool : ToolBase
         }
 
         var results = new List<string>();
+        var hasError = false;
         var actions = actionsElement.EnumerateArray().ToList();
 
         foreach (var (actionObj, index) in actions.Select((a, i) => (a, i)))
@@ -119,12 +120,13 @@ public class BatchTool : ToolBase
                     "fill" => ExecuteFill(actionObj),
                     "wait" => ExecuteWait(actionObj),
                     "snapshot" => ExecuteSnapshot(actionObj),
-                    _ => $"Unknown action: {actionType}"
+                    _ => throw new InvalidOperationException($"Unknown action: {actionType}")
                 };
                 results.Add($"{index + 1}. {actionType}: {result}");
             }
             catch (Exception ex)
             {
+                hasError = true;
                 results.Add($"{index + 1}. ERROR: {ex.Message}");
                 if (stopOnError)
                 {
@@ -134,7 +136,8 @@ public class BatchTool : ToolBase
             }
         }
 
-        return Task.FromResult(TextResult(string.Join("\n", results)));
+        var text = string.Join("\n", results);
+        return Task.FromResult(hasError ? ErrorResult(text) : TextResult(text));
     }
 
     private string ExecuteClick(JsonElement action)
@@ -142,13 +145,13 @@ public class BatchTool : ToolBase
         var refId = action.TryGetProperty("ref", out var refProp) ? refProp.GetString() : null;
         if (string.IsNullOrEmpty(refId))
         {
-            return "Missing ref";
+            throw new InvalidOperationException("Missing ref");
         }
 
         var element = _elementRegistry.GetElement(refId);
         if (element == null)
         {
-            return $"Element not found: {refId}";
+            throw new InvalidOperationException($"Element not found: {refId}");
         }
 
         var elementName = element.Properties.Name.ValueOrDefault ?? refId;
@@ -178,7 +181,7 @@ public class BatchTool : ToolBase
         var text = action.TryGetProperty("text", out var textProp) ? textProp.GetString() : null;
         if (string.IsNullOrEmpty(text))
         {
-            return "Missing text";
+            throw new InvalidOperationException("Missing text");
         }
 
         var refId = action.TryGetProperty("ref", out var refProp) ? refProp.GetString() : null;
@@ -187,7 +190,7 @@ public class BatchTool : ToolBase
             var element = _elementRegistry.GetElement(refId);
             if (element == null)
             {
-                return $"Element not found: {refId}";
+                throw new InvalidOperationException($"Element not found: {refId}");
             }
             element.Focus();
             Thread.Sleep(30);
@@ -204,13 +207,13 @@ public class BatchTool : ToolBase
 
         if (string.IsNullOrEmpty(refId) || value == null)
         {
-            return "Missing ref or value";
+            throw new InvalidOperationException("Missing ref or value");
         }
 
         var element = _elementRegistry.GetElement(refId);
         if (element == null)
         {
-            return $"Element not found: {refId}";
+            throw new InvalidOperationException($"Element not found: {refId}");
         }
 
         if (element.Patterns.Value.IsSupported)
@@ -245,7 +248,7 @@ public class BatchTool : ToolBase
             window = _sessionManager.GetWindow(handle);
             if (window == null)
             {
-                return $"Window not found: {handle}";
+                throw new InvalidOperationException($"Window not found: {handle}");
             }
         }
         else
@@ -270,7 +273,7 @@ public class BatchTool : ToolBase
 
         if (window == null)
         {
-            return "No window found";
+            throw new InvalidOperationException("No window found");
         }
 
         var maxDepth = action.TryGetProperty("maxDepth", out var maxDepthProp)

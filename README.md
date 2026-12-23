@@ -123,6 +123,11 @@ tools.
 fewer levels of the accessibility tree. It defaults to `10`; `windows_batch`
 snapshot actions accept the same argument.
 
+`windows_batch` stops at the first failed action by default, including missing
+element refs or window handles. Set `stopOnError: false` to continue with later
+actions. If any action fails, the result has `isError: true` and includes the
+per-action results. Actions that already succeeded are not rolled back.
+
 `windows_screenshot` supports an optional `background: true` argument when a
 window `handle` is provided. This uses native background capture when available
 and falls back to the normal screenshot path if Windows returns a blank frame.
