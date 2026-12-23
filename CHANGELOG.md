@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `windows_batch` now stops on missing refs, missing windows, and other action failures by default, and reports `isError: true` when any action fails. Explicit `stopOnError: false` still continues and retains per-action results.
+
 ## [0.3.1] - 2026-12-20
 
 ### Added
